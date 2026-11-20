@@ -45,7 +45,7 @@ theorem le_iSup_eval (g : Fin M → ℝ) (j : Fin M) : g j ≤ ⨆ k, g k :=
 /- @[blueprint "lem:gaussian-max-abs-le-sum"
   (statement := /-- For $M \ge 1$, $|\max_j g_j| \le \sum_j |g_j|$. -/)] -/
 theorem abs_iSup_eval_le (hM : 0 < M) (g : Fin M → ℝ) : |⨆ j, g j| ≤ ∑ j, |g j| := by
-  haveI : Nonempty (Fin M) := ⟨⟨0, hM⟩⟩
+  have : Nonempty (Fin M) := ⟨⟨0, hM⟩⟩
   have hsum : ∀ j, |g j| ≤ ∑ k, |g k| := fun j =>
     Finset.single_le_sum (fun k _ => abs_nonneg (g k)) (Finset.mem_univ j)
   rw [abs_le]
@@ -73,10 +73,10 @@ theorem integrable_iSup_eval (hM : 0 < M) :
     $\gamma_M(\max_j g_j \le t) = N(0,1)((-\infty, t])^M$ (independence of the coordinates). -/)] -/
 theorem stdGaussianPi_real_iSup_le (hM : 0 < M) (t : ℝ) :
     (stdGaussianPi M).real {g | ⨆ j, g j ≤ t} = ((gaussianReal 0 1).real (Iic t)) ^ M := by
-  haveI : Nonempty (Fin M) := ⟨⟨0, hM⟩⟩
+  have : Nonempty (Fin M) := ⟨⟨0, hM⟩⟩
   have hset : {g : Fin M → ℝ | ⨆ j, g j ≤ t} = Set.pi univ (fun _ => Iic t) := by
     ext g
-    simp only [mem_setOf_eq, Set.mem_pi, mem_univ, true_implies, mem_Iic]
+    simp only [mem_ofPred_eq, Set.mem_pi, mem_univ, true_implies, mem_Iic]
     exact ⟨fun h j => (le_iSup_eval g j).trans h, fun h => ciSup_le h⟩
   rw [hset, measureReal_def, stdGaussianPi, Measure.pi_pi, ENNReal.toReal_prod,
     Finset.prod_const, Finset.card_univ, Fintype.card_fin]

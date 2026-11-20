@@ -56,7 +56,6 @@ theorem uniform_deviation_expectation_le_two_smul_rademacher_complexity
       2 * rademacherComplexity n f μ X := by
   apply le_of_mul_le_mul_left _ (Nat.cast_pos.mpr hn)
   convert expectation_le_rademacher (μ := μ) (n := n) hf hb hf' using 1
-  · rfl
   · rw [← integral_const_mul]
     apply integral_congr_ae (Filter.EventuallyEq.of_eq _)
     ext ω
@@ -308,8 +307,8 @@ theorem uniform_deviation_tail_bound_countable_of_empirical_complexity
         2 * empiricalRademacherComplexity n f (X ∘ ω) + 3 * ε ≤
           uniformDeviation n f μ X (X ∘ ω)} ⊆ A ∪ B := by
     intro ω hω
-    simp only [Set.mem_setOf_eq] at hω
-    simp only [Set.mem_union, Set.mem_setOf_eq, A, B]
+    simp only [Set.mem_ofPred_eq] at hω
+    simp only [Set.mem_union, Set.mem_ofPred_eq, A, B]
     by_cases hA :
         2 * rademacherComplexity n f μ X + ε ≤
           uniformDeviation n f μ X (X ∘ ω)

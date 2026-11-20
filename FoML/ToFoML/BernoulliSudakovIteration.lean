@@ -110,7 +110,7 @@ theorem bernoulli_pack_log_bound {M : ℕ} (u : Fin M → Fin n → ℝ) {a b : 
     (hJball : ∀ j ∈ J, ∑ i, (u j i - u t i) ^ 2 ≤ 4 * (2 ^ k * (a / 2)) ^ 2)
     (hJsep : ∀ j ∈ J, ∀ l ∈ J, j ≠ l → (2 ^ k * (a / 2)) ^ 2 ≤ ∑ i, (u j i - u l i) ^ 2) :
     (J.card : ℝ) ≤ Real.exp (4 * (1 / 4) ^ k * (L₂ * bernoulliSup u / a) ^ 2) := by
-  haveI : Nonempty (Fin M) := ⟨t⟩
+  have : Nonempty (Fin M) := ⟨t⟩
   have hL2 := L₂_pos
   have hBnn : 0 ≤ bernoulliSup u := bernoulliSup_nonneg u
   have hexp1 : 1 ≤ Real.exp (4 * (1 / 4) ^ k * (L₂ * bernoulliSup u / a) ^ 2) :=
@@ -169,7 +169,7 @@ theorem bernoulli_multiscale {M : ℕ} (hM : 2 ≤ M) (u : Fin M → Fin n → �
     (ha : 0 < a) (hb : 0 < b) (hub : ∀ j i, |u j i| ≤ b)
     (hsep : ∀ j k, j ≠ k → a ^ 2 ≤ ∑ i, (u j i - u k i) ^ 2) :
     min (a * √(Real.log M)) (a ^ 2 / b) / L₀ ≤ bernoulliSup u := by
-  haveI : Nonempty (Fin M) := ⟨⟨0, by omega⟩⟩
+  have : Nonempty (Fin M) := ⟨⟨0, by omega⟩⟩
   have hL2 := L₂_pos
   have hL0 := L₀_pos
   have hBnn : 0 ≤ bernoulliSup u := bernoulliSup_nonneg u

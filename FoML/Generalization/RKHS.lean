@@ -40,7 +40,7 @@ theorem rkhs_rademacherComplexity_le
         (rkhsPredictor Φ :
           Metric.closedBall (0 : H) Λ → 𝒳 → ℝ) μ X ≤
       r * Λ / Real.sqrt (n : ℝ) := by
-  letI : Nonempty (Metric.closedBall (0 : H) Λ) :=
+  let : Nonempty (Metric.closedBall (0 : H) Λ) :=
     (Metric.nonempty_closedBall.mpr hΛ).to_subtype
   apply rademacherComplexity_le_of_empirical_le_separable
     (F := rkhsPredictor Φ) (X := X)
@@ -69,7 +69,7 @@ theorem rkhs_uniformDeviation_expectation_le
           Metric.closedBall (0 : H) Λ → 𝒳 → ℝ)
         μ X (X ∘ S)] ≤
       2 * (r * Λ / Real.sqrt (n : ℝ)) := by
-  letI : Nonempty (Metric.closedBall (0 : H) Λ) :=
+  let : Nonempty (Metric.closedBall (0 : H) Λ) :=
     (Metric.nonempty_closedBall.mpr hΛ).to_subtype
   apply uniform_deviation_expectation_le_of_empirical_le_separable
     (F := rkhsPredictor Φ) hn
@@ -106,7 +106,7 @@ theorem rkhs_uniformDeviation_tail_bound_delta
           (rkhsPredictor Φ :
             Metric.closedBall (0 : H) Λ → 𝒳 → ℝ)
           μ X (X ∘ S)}).toReal ≤ δ := by
-  letI : Nonempty (Metric.closedBall (0 : H) Λ) :=
+  let : Nonempty (Metric.closedBall (0 : H) Λ) :=
     (Metric.nonempty_closedBall.mpr hΛ.le).to_subtype
   apply uniform_deviation_tail_bound_separable_of_empirical_le_delta
     (μ := μ) hn (F := rkhsPredictor Φ)
@@ -142,7 +142,7 @@ theorem rkhs_uniformDeviation_tail_bound_kernelTrace_delta
           (rkhsPredictor Φ :
             Metric.closedBall (0 : H) Λ → 𝒳 → ℝ)
           μ X (X ∘ S)}).toReal ≤ δ := by
-  letI : Nonempty (Metric.closedBall (0 : H) Λ) :=
+  let : Nonempty (Metric.closedBall (0 : H) Λ) :=
     (Metric.nonempty_closedBall.mpr hΛ.le).to_subtype
   exact uniform_deviation_tail_bound_separable_of_sample_empirical_le_delta
     (μ := μ) hn

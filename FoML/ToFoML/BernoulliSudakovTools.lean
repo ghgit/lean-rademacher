@@ -79,7 +79,7 @@ noncomputable def bernoulliSup {M : ℕ} (u : Fin M → Fin n → ℝ) : ℝ :=
   (statement := /-- $b(u) = 0$ for the empty family ($M = 0$). -/)] -/
 theorem bernoulliSup_of_isEmpty {M : ℕ} [IsEmpty (Fin M)] (u : Fin M → Fin n → ℝ) :
     bernoulliSup u = 0 := by
-  simp [bernoulliSup, Real.iSup_of_isEmpty]
+  simp [bernoulliSup]
 
 /- @[blueprint "lem:bernoulli-sup-nonneg"
   (statement := /-- $b(u) \ge 0$ for a nonempty family (pair $\sigma$ with $-\sigma$). -/)] -/
@@ -117,8 +117,8 @@ theorem bernoulliSup_nonneg {M : ℕ} [Nonempty (Fin M)] (u : Fin M → Fin n �
 theorem bernoulliSup_sub_const {M : ℕ} (u : Fin M → Fin n → ℝ) (t : Fin n → ℝ) :
     bernoulliSup (fun j i => u j i - t i) = bernoulliSup u := by
   rcases Nat.eq_zero_or_pos M with hM | hM
-  · subst hM; simp [bernoulliSup, Real.iSup_of_isEmpty]
-  haveI : Nonempty (Fin M) := ⟨⟨0, hM⟩⟩
+  · subst hM; simp [bernoulliSup]
+  have : Nonempty (Fin M) := ⟨⟨0, hM⟩⟩
   unfold bernoulliSup
   congr 1
   have hσ : ∀ σ : Signs n, (⨆ j, ∑ i, (σ i : ℝ) * (u j i - t i)) =
@@ -143,9 +143,9 @@ theorem bernoulliSup_comp_le {M M' : ℕ} (u : Fin M → Fin n → ℝ) (ι : Fi
     rw [bernoulliSup_of_isEmpty]
     rcases Nat.eq_zero_or_pos M with hM | hM
     · subst hM; rw [bernoulliSup_of_isEmpty]
-    · haveI : Nonempty (Fin M) := ⟨⟨0, hM⟩⟩
+    · have : Nonempty (Fin M) := ⟨⟨0, hM⟩⟩
       exact bernoulliSup_nonneg u
-  haveI : Nonempty (Fin M') := ⟨⟨0, hM'⟩⟩
+  have : Nonempty (Fin M') := ⟨⟨0, hM'⟩⟩
   unfold bernoulliSup
   refine mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun σ _ => ?_) (by positivity)
   exact ciSup_le fun j' =>
@@ -253,12 +253,12 @@ theorem sum_signWeight_mul (p : Fin n → ℝ) (i : Fin n) :
   have h : ∀ τ : Signs n, signWeight p τ * (τ i : ℝ) =
       ∏ k, ((1 + (τ k : ℝ) * p k) / 2 * if k = i then (τ k : ℝ) else 1) := by
     intro τ
-    rw [signWeight, Finset.prod_mul_distrib, Finset.prod_ite_eq', if_pos (Finset.mem_univ i)]
+    rw [signWeight, Finset.prod_mul_distrib, Finset.prod_ite_eq', ite_eq_left (Finset.mem_univ i)]
   simp_rw [h]
   rw [sum_signs_prod (fun k (s : ℤ) => (1 + (s : ℝ) * p k) / 2 * if k = i then (s : ℝ) else 1)]
   rw [Finset.prod_eq_single i]
-  · simp only [if_true]; push_cast; ring
-  · intro k _ hk; simp only [if_neg hk]; push_cast; ring
+  · simp only [ite_true]; push_cast; ring
+  · intro k _ hk; simp only [ite_eq_right hk]; push_cast; ring
   · intro h; exact absurd (Finset.mem_univ i) h
 
 /-! ### B2: the deterministic contraction principle -/
@@ -279,8 +279,8 @@ theorem bernoulliSup_mul_le {M : ℕ} (u : Fin M → Fin n → ℝ) (α : Fin n 
     (hc : 0 ≤ c) (hα : ∀ i, |α i| ≤ c) :
     bernoulliSup (fun j i => α i * u j i) ≤ c * bernoulliSup u := by
   rcases Nat.eq_zero_or_pos M with hM | hM
-  · subst hM; simp [bernoulliSup, Real.iSup_of_isEmpty]
-  haveI : Nonempty (Fin M) := ⟨⟨0, hM⟩⟩
+  · subst hM; simp [bernoulliSup]
+  have : Nonempty (Fin M) := ⟨⟨0, hM⟩⟩
   rcases hc.eq_or_lt with hc0 | hcpos
   · subst hc0
     have hα0 : ∀ i, α i = 0 := fun i => abs_nonpos_iff.mp (hα i)

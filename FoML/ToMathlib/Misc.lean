@@ -44,7 +44,7 @@ theorem log_toReal_toENNReal_mono {m n : ℕ∞} (hn : n ≠ ⊤) (h : m ≤ n) 
   | top => exact absurd rfl hn
   | coe n =>
     induction m using ENat.recTopCoe with
-    | top => exact absurd (top_le_iff.1 h) (ENat.coe_ne_top n)
+    | top => exact absurd (top_le_iff.1 h) (ENat.natCast_ne_top n)
     | coe m =>
       rw [ENat.toENNReal_coe, ENat.toENNReal_coe, ENNReal.toReal_natCast, ENNReal.toReal_natCast]
       exact log_natCast_le_log_natCast (by exact_mod_cast h)

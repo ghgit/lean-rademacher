@@ -181,7 +181,7 @@ theorem integral_iSup_linear_le_trunc_add_truncBdd {M : ℕ} (hM : 0 < M)
     ∫ g, ⨆ j, ∑ i, u j i * g i ∂stdGaussianPi n ≤
       (∫ x, ⨆ j, ∑ i, gaussTrunc c (x i) * u j i ∂stdGaussianPi n) +
         ∫ x, ⨆ j, ∑ i, gaussTruncBdd c (x i) * u j i ∂stdGaussianPi n := by
-  haveI : Nonempty (Fin M) := ⟨⟨0, hM⟩⟩
+  have : Nonempty (Fin M) := ⟨⟨0, hM⟩⟩
   have hA := integrable_iSup_gaussTrunc hM u c
   have hB := integrable_iSup_gaussTruncBdd hM u c
   have hpt : ∀ g : Fin n → ℝ, (⨆ j, ∑ i, u j i * g i) =
@@ -217,7 +217,7 @@ theorem bernoulli_critical {M : ℕ} (hM : 2 ≤ M) (u : Fin M → Fin n → ℝ
     (hsep : ∀ j k, j ≠ k → a ^ 2 ≤ ∑ i, (u j i - u k i) ^ 2)
     (hlog : √(Real.log M) ≤ a / b) :
     a * √(Real.log M) / L₃ ≤ bernoulliSup u := by
-  haveI : Nonempty (Fin M) := ⟨⟨0, by omega⟩⟩
+  have : Nonempty (Fin M) := ⟨⟨0, by omega⟩⟩
   set L := √(Real.log M) with hL
   have hL0 : 0 ≤ L := Real.sqrt_nonneg _
   have hB := one_le_criticalB
@@ -312,7 +312,7 @@ theorem bernoulli_subset_selection {M : ℕ} (hM : 2 ≤ M) (u : Fin M → Fin n
     (hu2 : ∀ j, ∑ i, u j i ^ 2 ≤ 4 * a ^ 2) (hub : ∀ j i, |u j i| ≤ b)
     (hsep : ∀ j k, j ≠ k → a ^ 2 ≤ ∑ i, (u j i - u k i) ^ 2) :
     min (a * √(Real.log M)) (a ^ 2 / b) / L₂ ≤ bernoulliSup u := by
-  haveI : Nonempty (Fin M) := ⟨⟨0, by omega⟩⟩
+  have : Nonempty (Fin M) := ⟨⟨0, by omega⟩⟩
   have hM1 : (1 : ℝ) < M := by exact_mod_cast hM
   have hlogM : 0 < Real.log M := Real.log_pos hM1
   have hL3 := L₃_pos

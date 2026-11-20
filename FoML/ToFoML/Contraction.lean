@@ -92,7 +92,7 @@ theorem empiricalRademacherFunctional_restrict_le (φ : ℝ → ℝ) (F : H → 
     (hbdd : ∀ σ : Signs n, BddAbove (Set.range fun h => φ (normalizedRademacherSum n F S σ h))) :
     empiricalRademacherFunctional n φ (fun t : T => F t) S ≤
       empiricalRademacherFunctional n φ F S := by
-  haveI : Nonempty T := hT.to_subtype
+  have : Nonempty T := hT.to_subtype
   unfold empiricalRademacherFunctional
   refine mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun σ _ => ?_) (by positivity)
   exact ciSup_le fun t => le_ciSup (hbdd σ) (t : H)
@@ -118,7 +118,7 @@ theorem exists_finset_empiricalRademacherFunctional_le [Nonempty H] (φ : ℝ �
   choose hσ hhσ using hex
   refine ⟨Finset.univ.image hσ, Finset.image_nonempty.mpr Finset.univ_nonempty, ?_⟩
   set T := Finset.univ.image hσ with hTdef
-  haveI : Nonempty T := (Finset.image_nonempty.mpr Finset.univ_nonempty).to_subtype
+  have : Nonempty T := (Finset.image_nonempty.mpr Finset.univ_nonempty).to_subtype
   have hstep : ∀ σ : Signs n, (⨆ h, φ (normalizedRademacherSum n F S σ h)) ≤
       (⨆ t : T, φ (normalizedRademacherSum n F S σ t)) + ε := by
     intro σ
@@ -182,7 +182,7 @@ theorem empiricalRademacherComplexity_without_abs_contraction [Nonempty H] (n : 
     bddAbove_range_normalizedRademacherSum_of_bound id (fun _ => Or.inr rfl) F S hb hF
   refine le_of_forall_pos_le_add fun ε hε => ?_
   obtain ⟨T, hT, hle⟩ := exists_finset_empiricalRademacherFunctional_le id G S hε hbddG
-  haveI : Nonempty T := hT.to_subtype
+  have : Nonempty T := hT.to_subtype
   have hfin := empiricalRademacherComplexity_without_abs_contraction_finite n (fun t : T => F t)
     ψ S hL hψ
   have hres := empiricalRademacherFunctional_restrict_le id F S T hT hbddF
@@ -225,7 +225,7 @@ theorem empiricalRademacherComplexity_contraction [Nonempty H] (n : ℕ)
       F S hb hF
   refine le_of_forall_pos_le_add fun ε hε => ?_
   obtain ⟨T, hT, hle⟩ := exists_finset_empiricalRademacherFunctional_le abs G S hε hbddG
-  haveI : Nonempty T := hT.to_subtype
+  have : Nonempty T := hT.to_subtype
   have hfin := empiricalRademacherComplexity_contraction_finite n (fun t : T => F t)
     ψ S hL hψ_zero hψ
   have hres := empiricalRademacherFunctional_restrict_le abs F S T hT hbddF

@@ -592,7 +592,7 @@ theorem integrable_lseHessian_mulVec (β : ℝ) (C : Matrix (Fin M) (Fin N) ℝ)
     have : ∀ y : Fin M → ℝ, lseHessian β y j k
         = β * ((if j = k then softmax β y j else 0) - softmax β y j * softmax β y k) := fun _ => rfl
     simp only [this]
-    haveI : Nonempty (Fin M) := ⟨j⟩
+    have : Nonempty (Fin M) := ⟨j⟩
     have h1 : Continuous fun g : Fin N → ℝ => softmax β (C.mulVec g) j :=
       (contDiff_softmax β (n := 1) j).continuous.comp (continuous_mulVec _)
     have h2 : Continuous fun g : Fin N → ℝ => softmax β (C.mulVec g) k :=
@@ -608,7 +608,7 @@ theorem integrable_softmax_mul_interpMatDeriv (β : ℝ) (A B : Matrix (Fin M) (
     Integrable (fun g : Fin N → ℝ =>
       softmax β ((interpMat A B θ).mulVec g) j * ((interpMatDeriv A B θ).mulVec g) j)
       (stdGaussianPi N) := by
-  haveI : Nonempty (Fin M) := ⟨j⟩
+  have : Nonempty (Fin M) := ⟨j⟩
   have hcont : Continuous fun g : Fin N → ℝ =>
       softmax β ((interpMat A B θ).mulVec g) j * ((interpMatDeriv A B θ).mulVec g) j :=
     ((contDiff_softmax β (n := 1) j).continuous.comp (continuous_mulVec _)).mul
@@ -816,7 +816,7 @@ theorem sum_sq_sub_smul_one_le (c : ℝ) (j k : Fin M) :
     simp only [Matrix.smul_apply, Matrix.one_apply, smul_eq_mul]
     split_ifs <;> ring
   simp only [h, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum, Finset.sum_ite_eq,
-    Finset.mem_univ, if_true]
+    Finset.mem_univ, ite_true]
   have : 0 ≤ ∑ i, (if j = i then (1 : ℝ) else 0) * (if k = i then 1 else 0) :=
     Finset.sum_nonneg fun i _ => by split_ifs <;> norm_num
   nlinarith [sq_nonneg c]

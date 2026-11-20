@@ -77,7 +77,7 @@ theorem sq_coe_sign (s : ({-1, 1} : Finset ℤ)) : ((s : ℤ) : ℝ) ^ 2 = 1 := 
 /- @[blueprint "lem:sign-smul-measurable"
   (statement := /-- $x \mapsto \sigma \odot x$ is measurable. -/)] -/
 theorem measurable_signSmul (σ : Signs n) : Measurable (signSmul σ) :=
-  measurable_pi_lambda _ fun i => (measurable_pi_apply i).const_mul _
+  Measurable.of_eval fun i => (measurable_pi_apply i).const_mul _
 
 /- @[blueprint "lem:gaussian-real-map-sign-mul"
   (statement := /-- For $s \in \{\pm1\}$, the image of $N(0,1)$ under $y \mapsto s y$ is
@@ -506,7 +506,7 @@ theorem integral_iSup_gaussTrunc_le {M : ℕ} (hM : 2 ≤ M) (u : Fin M → Fin 
     (hlog : √(Real.log M) ≤ a / b) :
     ∫ x, (⨆ j, ∑ i, gaussTrunc (2 * B + 1) (x i) * u j i) ∂stdGaussianPi n ≤
       16 * a * √(Real.log M) / B := by
-  haveI : Nonempty (Fin M) := ⟨⟨0, by omega⟩⟩
+  have : Nonempty (Fin M) := ⟨⟨0, by omega⟩⟩
   have hB0 : 0 < B := by linarith
   have hM1 : (1 : ℝ) < M := by exact_mod_cast hM
   have hlogpos : 0 < Real.log M := Real.log_pos hM1
@@ -569,7 +569,7 @@ theorem integral_iSup_gaussTrunc_le {M : ℕ} (hM : 2 ≤ M) (u : Fin M → Fin 
     rw [integral_fintype_prod_eq_prod (f := fun i y => Real.exp (l * u j i * gaussTrunc c y))]
     calc ∏ i, ∫ y, Real.exp (l * u j i * gaussTrunc c y) ∂gaussianReal 0 1
         ≤ ∏ i, Real.exp (16 * (l * u j i) ^ 2 / B ^ 2) := by
-          refine Finset.prod_le_prod (fun i _ => integral_nonneg fun y => (Real.exp_pos _).le)
+          refine Finset.prod_le_prod₀ (fun i _ => integral_nonneg fun y => (Real.exp_pos _).le)
             fun i _ => ?_
           exact integral_exp_mul_gaussTrunc_le hB (hrange j i)
       _ = Real.exp (16 * l ^ 2 / B ^ 2 * ∑ i, u j i ^ 2) := by
@@ -620,8 +620,8 @@ theorem integral_iSup_gaussTruncBdd_le {M : ℕ} (u : Fin M → Fin n → ℝ) {
     ∫ x, (⨆ j, ∑ i, gaussTruncBdd c (x i) * u j i) ∂stdGaussianPi n ≤ c * bernoulliSup u := by
   rcases Nat.eq_zero_or_pos M with hM | hM
   · subst hM
-    simp [Real.iSup_of_isEmpty, bernoulliSup_of_isEmpty]
-  haveI : Nonempty (Fin M) := ⟨⟨0, hM⟩⟩
+    simp [bernoulliSup_of_isEmpty]
+  have : Nonempty (Fin M) := ⟨⟨0, hM⟩⟩
   set F : (Fin n → ℝ) → ℝ := fun x => ⨆ j, ∑ i, gaussTruncBdd c (x i) * u j i with hF
   have hFmeas : Measurable F :=
     Measurable.iSup fun j => Finset.measurable_sum _ fun i _ =>

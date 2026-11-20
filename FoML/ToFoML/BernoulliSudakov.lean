@@ -57,7 +57,7 @@ variable {n : ℕ}
 theorem bernoulliSup_nonneg' {M : ℕ} (u : Fin M → Fin n → ℝ) : 0 ≤ bernoulliSup u := by
   rcases Nat.eq_zero_or_pos M with hM | hM
   · subst hM; rw [bernoulliSup_of_isEmpty]
-  · haveI : Nonempty (Fin M) := ⟨⟨0, hM⟩⟩
+  · have : Nonempty (Fin M) := ⟨⟨0, hM⟩⟩
     exact bernoulliSup_nonneg u
 
 /- @[blueprint "lem:min-normalise"

@@ -30,7 +30,7 @@ noncomputable def coveringNumber {X : Type*} [PseudoMetricSpace X] {A : Set X} (
   else 0
 
 theorem coveringNumber_eq {X : Type*} [PseudoMetricSpace X] {A : Set X} (ha : TotallyBounded A) {ε : ℝ} (hε : ε > 0) :
-  coveringNumber ha ε = Nat.find (coveringNumber_exists ha hε) := dif_pos hε
+  coveringNumber ha ε = Nat.find (coveringNumber_exists ha hε) := dite_eq_left hε
 
 theorem coveringNumber_antitone {X : Type*} [PseudoMetricSpace X] {A : Set X} (ha : TotallyBounded A) :
   AntitoneOn (coveringNumber ha) (Set.Ioi 0) := by
@@ -62,7 +62,7 @@ theorem coveringNumber_aemeasurable {X : Type*} [PseudoMetricSpace X] {A : Set X
     rw [Set.indicator_of_mem h]
   else
     rw [Set.indicator_of_notMem h]
-    rw [coveringNumber, dif_neg (by exact h)]
+    rw [coveringNumber, dite_eq_right (by exact h)]
 
 noncomputable def coveringFinset
   {X : Type*} [PseudoMetricSpace X] {A : Set X}

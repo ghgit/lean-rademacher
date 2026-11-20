@@ -234,7 +234,7 @@ theorem hilbertPredictor_empiricalRademacherComplexity_le
           Metric.closedBall (0 : H) Λ → H → ℝ) S ≤
       Λ * (n : ℝ)⁻¹ *
         Real.sqrt (∑ k : Fin n, ‖S k‖ ^ 2) := by
-  letI : Nonempty (Metric.closedBall (0 : H) Λ) :=
+  let : Nonempty (Metric.closedBall (0 : H) Λ) :=
     (Metric.nonempty_closedBall.mpr hΛ).to_subtype
   calc
     empiricalRademacherComplexity n

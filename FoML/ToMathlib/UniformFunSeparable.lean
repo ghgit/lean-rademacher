@@ -64,7 +64,7 @@ theorem isSeparable_preimage_toFun_of_sup_dense {𝓗 Dn : Set (α → ℝ)} (hc
   intro ε hε
   obtain ⟨g, hgD, hg⟩ := hdense (UniformFun.toFun f) hf (ε / 2) (by positivity)
   refine ⟨UniformFun.ofFun g, ⟨g, hgD, rfl⟩, ?_⟩
-  simp only [Set.mem_setOf_eq, UniformFun.mem_gen, UniformFun.toFun_ofFun, Real.dist_eq]
+  simp only [Set.mem_ofPred_eq, UniformFun.mem_gen, UniformFun.toFun_ofFun, Real.dist_eq]
   intro x
   exact (hg x).trans_lt (by linarith)
 

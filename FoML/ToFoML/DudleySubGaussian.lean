@@ -500,7 +500,7 @@ theorem dudley_subgaussian_finite_space [Nonempty Ω] {F : Set T} (hF : TotallyB
     uniformExpect (fun ω => ⨆ t : F, Y t ω) ≤
       12 * σ * ∫ ε in (0 : ℝ)..(diam F), sqrtLogCovering F ε := by
   classical
-  haveI : Nonempty F := ⟨⟨t₀, ht₀⟩⟩
+  have : Nonempty F := ⟨⟨t₀, ht₀⟩⟩
   set D := diam F with hD
   have hbdd : Bornology.IsBounded F := hF.isBounded
   have hD0 : 0 ≤ D := diam_nonneg

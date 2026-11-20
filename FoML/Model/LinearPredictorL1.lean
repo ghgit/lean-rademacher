@@ -177,7 +177,7 @@ theorem linear_predictor_l1_bound_of_sample'
   classical
 
   -- (1) coordinate-signed class bound via Massart
-  letI : Nonempty (Fin d × Bool) := ⟨(⟨0, d_pos⟩, true)⟩
+  let : Nonempty (Fin d × Bool) := ⟨(⟨0, d_pos⟩, true)⟩
   have hs : (Finset.univ : Finset (Fin d × Bool)).Nonempty :=
     Finset.univ_nonempty
 
@@ -215,7 +215,7 @@ theorem linear_predictor_l1_bound_of_sample'
       (by
         intro jb hj i
         -- |sign*x_j| ≤ X∞
-        have hx := (Y' i).2 jb.1
+        have hx : |((Subtype.val ∘ Y') i) jb.1| ≤ Xinf := (Y' i).2 jb.1
         simpa [coordSigned, abs_mul, abs_boolSign] using hx)
 
   -- (2) retain the coordinatewise empirical `ℓ₂` radius of the sample
@@ -253,8 +253,8 @@ theorem linear_predictor_l1_bound_of_sample'
               rw [Finset.mul_sum]
               apply Finset.sum_congr rfl
               intro i hi
-              simp only [Function.comp_apply, coordSigned, abs_mul, abs_boolSign,
-                one_mul]
+              rw [show (Subtype.val ∘ Y') i = (Y' i).1 from rfl]
+              simp only [coordSigned, abs_mul, abs_boolSign, one_mul]
               ring
         _ = Real.sqrt (((n : ℝ)⁻¹) ^ 2) *
             Real.sqrt (∑ i : Fin n, |(Y' i).1 jb.1| ^ 2) := by
@@ -445,7 +445,7 @@ theorem linearPredictorL1SampleRadius_le
     {Xinf : ℝ} (hX : 0 ≤ Xinf) (d_pos : 0 < d) (n_pos : 0 < n)
     (S : Fin n → LinftyBall (d := d) Xinf) :
     linearPredictorL1SampleRadius S ≤ Xinf / Real.sqrt (n : ℝ) := by
-  letI : Nonempty (Fin d) := ⟨⟨0, d_pos⟩⟩
+  let : Nonempty (Fin d) := ⟨⟨0, d_pos⟩⟩
   have hnR : 0 < (n : ℝ) := by exact_mod_cast n_pos
   have hinv : 0 ≤ (n : ℝ)⁻¹ := inv_nonneg.mpr hnR.le
   have hcoord :
@@ -520,7 +520,7 @@ theorem linear_predictor_l1_empirical_bound_of_sample
           L1Ball (d := d) W → LinftyBall (d := d) Xinf → ℝ) S
       ≤ W * linearPredictorL1SampleRadius S *
         Real.sqrt (2 * Real.log (2 * d)) := by
-  letI : Nonempty (L1Ball (d := d) W) :=
+  let : Nonempty (L1Ball (d := d) W) :=
     nonempty_L1Ball hW
   change empiricalRademacherComplexity n
     (fun (w : L1Ball (d := d) W) (x : LinftyBall (d := d) Xinf) ↦
@@ -555,7 +555,7 @@ theorem linear_predictor_l1_empirical_bound
           L1Ball (d := d) W → LinftyBall (d := d) Xinf → ℝ) S
       ≤ (Xinf * W / Real.sqrt (n : ℝ)) *
         Real.sqrt (2 * Real.log (2 * d)) := by
-  letI : Nonempty (L1Ball (d := d) W) :=
+  let : Nonempty (L1Ball (d := d) W) :=
     nonempty_L1Ball hW
   change empiricalRademacherComplexity n
     (fun (w : L1Ball (d := d) W) (x : LinftyBall (d := d) Xinf) ↦

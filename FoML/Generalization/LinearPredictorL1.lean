@@ -58,7 +58,7 @@ theorem linear_predictor_l1_rademacher_complexity_bound
         μ Z
       ≤ (Xinf * W / Real.sqrt (n : ℝ)) *
         Real.sqrt (2 * Real.log (2 * d)) := by
-  letI : Nonempty (L1Ball (d := d) W) := nonempty_L1Ball hW
+  let : Nonempty (L1Ball (d := d) W) := nonempty_L1Ball hW
   apply rademacherComplexity_le_of_empirical_le_separable
     (F := linearPredictorL1) (X := Z)
   · intro w
@@ -86,8 +86,8 @@ theorem linear_predictor_l1_uniform_deviation_expectation_bound
         μ Z (Z ∘ S)]
       ≤ 2 * ((Xinf * W / Real.sqrt (n : ℝ)) *
         Real.sqrt (2 * Real.log (2 * d))) := by
-  letI : Nonempty (L1Ball (d := d) W) := nonempty_L1Ball hW
-  letI : Nonempty (LinftyBall (d := d) Xinf) := nonempty_LinftyBall hX
+  let : Nonempty (L1Ball (d := d) W) := nonempty_L1Ball hW
+  let : Nonempty (LinftyBall (d := d) Xinf) := nonempty_LinftyBall hX
   apply uniform_deviation_expectation_le_of_empirical_le_separable
     (F := linearPredictorL1) n_pos
   · exact fun w ↦ (continuous_linearPredictorL1_input w).measurable
@@ -118,8 +118,8 @@ theorem linear_predictor_l1_uniform_deviation_tail_bound
             L1Ball (d := d) W → LinftyBall (d := d) Xinf → ℝ)
           μ Z (Z ∘ S)}).toReal
       ≤ (-ε ^ 2 * n / (2 * (Xinf * W) ^ 2)).exp := by
-  letI : Nonempty (L1Ball (d := d) W) := nonempty_L1Ball hW.le
-  letI : Nonempty (LinftyBall (d := d) Xinf) := nonempty_LinftyBall hX.le
+  let : Nonempty (L1Ball (d := d) W) := nonempty_L1Ball hW.le
+  let : Nonempty (LinftyBall (d := d) Xinf) := nonempty_LinftyBall hX.le
   apply uniform_deviation_tail_bound_separable_of_empirical_le
     (F := linearPredictorL1)
   · exact fun w ↦ (continuous_linearPredictorL1_input w).measurable
@@ -155,8 +155,8 @@ theorem linear_predictor_l1_uniform_deviation_tail_bound_delta
             (linearPredictorL1 :
               L1Ball (d := d) W → LinftyBall (d := d) Xinf → ℝ)
             μ Z (Z ∘ S)}).toReal ≤ δ := by
-  letI : Nonempty (L1Ball (d := d) W) := nonempty_L1Ball hW.le
-  letI : Nonempty (LinftyBall (d := d) Xinf) := nonempty_LinftyBall hX.le
+  let : Nonempty (L1Ball (d := d) W) := nonempty_L1Ball hW.le
+  let : Nonempty (LinftyBall (d := d) Xinf) := nonempty_LinftyBall hX.le
   apply uniform_deviation_tail_bound_separable_of_empirical_le_delta
     (μ := μ) n_pos (F := linearPredictorL1)
   · exact fun w ↦ (continuous_linearPredictorL1_input w).measurable
@@ -192,8 +192,8 @@ theorem linear_predictor_l1_uniform_deviation_tail_bound_of_sample_delta
             (linearPredictorL1 :
               L1Ball (d := d) W → LinftyBall (d := d) Xinf → ℝ)
             μ Z (Z ∘ S)}).toReal ≤ δ := by
-  letI : Nonempty (L1Ball (d := d) W) := nonempty_L1Ball hW.le
-  letI : Nonempty (LinftyBall (d := d) Xinf) := nonempty_LinftyBall hX.le
+  let : Nonempty (L1Ball (d := d) W) := nonempty_L1Ball hW.le
+  let : Nonempty (LinftyBall (d := d) Xinf) := nonempty_LinftyBall hX.le
   exact
     uniform_deviation_tail_bound_separable_of_sample_empirical_le_delta
       (μ := μ) (n := n) n_pos

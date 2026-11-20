@@ -845,8 +845,8 @@ private lemma massart_bound_for_increment_term (c_pos : 0 < c) (h' : TotallyBoun
       intro fh
       let hfh : {x // x ∈ incrementFinset c_pos h' n j} := by
         use chainApprox c_pos h' fh (j + 1) - chainApprox c_pos h' fh j
-        dsimp [incrementFinset, incrementSet]
-        simp
+        simp only [incrementFinset, Set.Finite.mem_toFinset]
+        exact ⟨fh, rfl⟩
       convert le_ciSup _ hfh
       · congr
       · use m * (c / 2 ^ (j.1 + 1) + c / 2 ^ j.1)
@@ -861,8 +861,8 @@ private lemma massart_bound_for_increment_term (c_pos : 0 < c) (h' : TotallyBoun
     · have : Nonempty {x // x ∈ incrementFinset c_pos h' n j} := by
         obtain ⟨fh⟩ := (by assumption : Nonempty ι)
         use chainApprox c_pos h' fh (j + 1) - chainApprox c_pos h' fh j
-        dsimp [incrementFinset, finite_incrementSet, incrementSet]
-        simp
+        simp only [incrementFinset, Set.Finite.mem_toFinset]
+        exact ⟨fh, rfl⟩
       apply ciSup_le
       rintro ⟨g, hg⟩
       dsimp [incrementFinset] at hg
@@ -891,16 +891,15 @@ private lemma massart_bound_for_increment_term (c_pos : 0 < c) (h' : TotallyBoun
   _ = empiricalRademacherComplexity_pmf_without_abs m (F_on (ι:=(Z → ℝ)) (Z:=Z) (fun hk : Z → ℝ => hk) (incrementFinset c_pos h' n j)) S := by
     simp only [empiricalRademacherComplexity_pmf_without_abs, signVecPMF,
       Signs.card, Nat.cast_pow, Nat.cast_ofNat, Int.reduceNeg, Finset.mul_sum,
-      PMF.integral_eq_sum, PMF.uniformOfFintype_apply, ENNReal.toReal_inv, ENNReal.toReal_pow,
+      PMF.integral_eq_sum, uniformPMF_apply, ENNReal.toReal_inv, ENNReal.toReal_pow,
       ENNReal.toReal_ofNat, smul_eq_mul, signs_card_inv]
     rfl
   _ ≤ C * (√(2 * Real.log ((Set.Finite.toFinset (finite_incrementSet c_pos h' n j)).card))) / m := by
     apply le_of_le_of_eq
-    · apply massart_lemma_pmf
+    · apply massart_lemma_pmf (C := C)
       · exact incrementFinset_nonempty c_pos h' n j
       · exact m_pos
-      · change ∀ i ∈ incrementFinset c_pos h' n j, ∀ (j : Fin m), |i (S j)| ≤ C
-        intro i hi j
+      · intro i hi j
         dsimp [C]
         simp
         use i
@@ -1243,7 +1242,7 @@ private lemma combine_partA_partB (c_pos : 0 < c) (h' : TotallyBounded (Set.univ
           simp only [exists_const]
           refine mul_nonneg (by simp) (by apply ej_nonneg c_pos)
         · rw [<- mul_assoc]
-          rw [(by refine mul_inv_cancel₀ (by dsimp[Signs]; simp) : (Fintype.card (Signs m) : ℝ) * signs_card_inv m = 1)]
+          rw [(by refine mul_inv_cancel₀ (by simp [Signs.card]) : (Fintype.card (Signs m) : ℝ) * signs_card_inv m = 1)]
           simp only [one_mul]
           refine Finset.sum_le_sum ?_
           intro i hi
@@ -1272,8 +1271,7 @@ private lemma combine_partA_partB (c_pos : 0 < c) (h' : TotallyBounded (Set.univ
         rw [<- mul_assoc]
         have t : signs_card_inv m * (Fintype.card (Signs m) : ℝ) = 1 := by
           refine inv_mul_cancel₀ ?_
-          dsimp [Signs]
-          simp
+          simp [Signs.card]
         rw [t]
         simp
   · apply le_of_le_of_eq

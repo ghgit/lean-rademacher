@@ -62,7 +62,7 @@ theorem linear_predictor_l2_empirical_bound_of_sample
       ≤ W * (n : ℝ)⁻¹ *
         Real.sqrt
           (∑ k : Fin n, ‖(S k : EuclideanSpace ℝ (Fin d))‖ ^ 2) := by
-  letI : Nonempty (Metric.closedBall (0 : EuclideanSpace ℝ (Fin d)) W) :=
+  let : Nonempty (Metric.closedBall (0 : EuclideanSpace ℝ (Fin d)) W) :=
     (Metric.nonempty_closedBall.mpr hW).to_subtype
   change empiricalRademacherComplexity n
     (fun (w : Metric.closedBall (0 : EuclideanSpace ℝ (Fin d)) W)

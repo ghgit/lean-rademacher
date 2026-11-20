@@ -97,8 +97,14 @@ theorem rademacher_sum_cons (a : Fin (n + 1) → ℝ) (s : ({-1, 1} : Finset ℤ
     ∑ i : Fin (n + 1), ((Fin.cons (α := fun _ => ({-1, 1} : Finset ℤ)) s τ : Signs (n + 1)) i : ℝ)
         * a i =
       (s : ℝ) * a 0 + ∑ i : Fin n, (τ i : ℝ) * a i.succ := by
-  rw [Fin.sum_univ_succ]
-  simp only [Fin.cons_zero, Fin.cons_succ]
+  have key : ∀ τ' : Fin n → ({-1, 1} : Finset ℤ),
+      ∑ i : Fin (n + 1), ((Fin.cons (α := fun _ => ({-1, 1} : Finset ℤ)) s τ' i :
+        ({-1, 1} : Finset ℤ)) : ℝ) * a i =
+      (s : ℝ) * a 0 + ∑ i : Fin n, (τ' i : ℝ) * a i.succ := by
+    intro τ'
+    rw [Fin.sum_univ_succ]
+    simp only [Fin.cons_zero, Fin.cons_succ]
+  exact key τ
 
 /- @[blueprint "lem:sum-signs-succ-apply"
   (statement := /-- For $a \in \mathbb R^{n+1}$ and $\varphi : \mathbb R \to \mathbb R$,

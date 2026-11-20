@@ -162,7 +162,7 @@ theorem integral_exp_linear_stdGaussianPi (a : Fin n → ℝ) (t : ℝ) :
     ∫ g, Real.exp (t * ∑ i, a i * g i) ∂stdGaussianPi n =
       Real.exp (t ^ 2 * (∑ i, a i ^ 2) / 2) := by
   /- The MGF of $N(0,v)$ is $\exp(v t^2/2)$. -/
-  have h := mgf_gaussianReal (stdGaussianPi_map_linear a) t
+  have h := mgf_gaussianReal (hasLaw_linear_stdGaussianPi a) t
   rw [mgf] at h
   rw [h, Real.coe_toNNReal _ (Finset.sum_nonneg fun i _ => sq_nonneg _)]
   ring_nf

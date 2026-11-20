@@ -87,7 +87,7 @@ theorem gaussian_sudakov (hM : 2 ≤ M) (u : Fin M → Fin N → ℝ) {a : ℝ} 
   /- Compare with the i.i.d. process $Y_j = (a/\sqrt2)\, g_j$, whose increments are
     $\mathbb E(Y_j - Y_k)^2 = 2 (a/\sqrt2)^2 = a^2 \le \|u_j - u_k\|_2^2$
     (`cor:sudakov-fernique-iid`), then apply `thm:gaussian-max-lower-explicit`. -/
-  haveI : Nonempty (Fin M) := ⟨⟨0, by omega⟩⟩
+  have : Nonempty (Fin M) := ⟨⟨0, by omega⟩⟩
   have hc : 0 ≤ a / √2 := by positivity
   have hsep' : ∀ j k, j ≠ k → 2 * (a / √2) ^ 2 ≤ ∑ i, (u j i - u k i) ^ 2 := by
     intro j k hjk

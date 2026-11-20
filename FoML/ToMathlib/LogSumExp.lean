@@ -92,7 +92,7 @@ theorem softmax_nonneg (β : ℝ) (x : Fin M → ℝ) (j : Fin M) : 0 ≤ softma
 /- @[blueprint "lem:softmax-le-one"
   (statement := /-- $p_j(x) \le 1$. -/)] -/
 theorem softmax_le_one (β : ℝ) (x : Fin M → ℝ) (j : Fin M) : softmax β x j ≤ 1 := by
-  haveI : Nonempty (Fin M) := ⟨j⟩
+  have : Nonempty (Fin M) := ⟨j⟩
   rw [softmax, div_le_one (sum_exp_pos β x)]
   exact single_le_sum (f := fun k => Real.exp (β * x k)) (fun _ _ => (Real.exp_pos _).le)
     (mem_univ j)
@@ -111,7 +111,7 @@ section Bounds
   (statement := /-- For $\beta > 0$ and every $j$, $x_j \le \operatorname{LSE}_\beta(x)$. -/)] -/
 theorem le_logSumExp {β : ℝ} (hβ : 0 < β) (x : Fin M → ℝ) (j : Fin M) :
     x j ≤ logSumExp β x := by
-  haveI : Nonempty (Fin M) := ⟨j⟩
+  have : Nonempty (Fin M) := ⟨j⟩
   rw [logSumExp, ← div_eq_inv_mul, le_div_iff₀ hβ, mul_comm,
     Real.le_log_iff_exp_le (sum_exp_pos β x)]
   exact single_le_sum (f := fun k => Real.exp (β * x k)) (fun _ _ => (Real.exp_pos _).le)
@@ -172,7 +172,7 @@ private theorem hasFDerivAt_sumExp (x : Fin M → ℝ) :
   ring
 
 private theorem contDiff_sumExp {n : WithTop ℕ∞} : ContDiff ℝ n (sumExp β : (Fin M → ℝ) → ℝ) :=
-  ContDiff.sum fun k _ => (contDiff_const.mul (contDiff_apply ℝ ℝ k)).exp
+  ContDiff.sum fun k _ => (contDiff_const.mul (contDiff_apply ℝ (fun _ => ℝ) k)).exp
 
 /- @[blueprint "lem:lse-hasFDerivAt"
   (statement := /-- For $\beta \ne 0$ and $M \ge 1$, $\operatorname{LSE}_\beta$ is Fréchet
@@ -200,7 +200,7 @@ theorem contDiff_logSumExp [Nonempty (Fin M)] {n : WithTop ℕ∞} :
 theorem hasDerivAt_logSumExp_update {β : ℝ} (hβ : β ≠ 0) (x : Fin M → ℝ) (j : Fin M) (t : ℝ) :
     HasDerivAt (fun s => logSumExp β (Function.update x j s))
       (softmax β (Function.update x j t) j) t := by
-  haveI : Nonempty (Fin M) := ⟨j⟩
+  have : Nonempty (Fin M) := ⟨j⟩
   have := (hasFDerivAt_logSumExp hβ (Function.update x j t)).comp_hasDerivAt t
     (hasDerivAt_update x j t)
   rw [linComb_single] at this
@@ -248,7 +248,7 @@ theorem hasFDerivAt_softmax [Nonempty (Fin M)] (x : Fin M → ℝ) (j : Fin M) :
         = (if j = k then β * softmax β x j * v k else 0)
           - β * softmax β x j * (softmax β x k * v k) := by
       intro k; split_ifs <;> ring
-    simp only [this, Finset.sum_sub_distrib, Finset.sum_ite_eq, mem_univ, if_true,
+    simp only [this, Finset.sum_sub_distrib, Finset.sum_ite_eq, mem_univ, ite_true,
       ← Finset.mul_sum]
   have hsum : (∑ k, Real.exp (β * x k))⁻¹ * ∑ k, β * Real.exp (β * x k) * v k
       = β * ∑ k, softmax β x k * v k := by
@@ -269,7 +269,7 @@ theorem contDiff_softmax [Nonempty (Fin M)] {n : WithTop ℕ∞} (j : Fin M) :
       fun y => Real.exp (β * y j - Real.log (sumExp β y)) :=
     funext fun y => softmax_eq_exp_sub β y j
   rw [hfun]
-  exact ((contDiff_const.mul (contDiff_apply ℝ ℝ j)).sub
+  exact ((contDiff_const.mul (contDiff_apply ℝ (fun _ => ℝ) j)).sub
     ((contDiff_sumExp β).log fun x => (sum_exp_pos β x).ne')).exp
 
 /- @[blueprint "lem:softmax-partial"
@@ -278,7 +278,7 @@ theorem contDiff_softmax [Nonempty (Fin M)] {n : WithTop ℕ∞} (j : Fin M) :
 theorem hasDerivAt_softmax_update (x : Fin M → ℝ) (j k : Fin M) (t : ℝ) :
     HasDerivAt (fun s => softmax β (Function.update x k s) j)
       (lseHessian β (Function.update x k t) j k) t := by
-  haveI : Nonempty (Fin M) := ⟨j⟩
+  have : Nonempty (Fin M) := ⟨j⟩
   have := (hasFDerivAt_softmax β (Function.update x k t) j).comp_hasDerivAt t
     (hasDerivAt_update x k t)
   rw [linComb_single] at this
@@ -295,7 +295,8 @@ theorem fderiv_softmax_single [Nonempty (Fin M)] (x : Fin M → ℝ) (j k : Fin 
 theorem abs_lseHessian_le (x : Fin M → ℝ) (j k : Fin M) : |lseHessian β x j k| ≤ |β| := by
   rw [lseHessian, abs_mul]
   refine mul_le_of_le_one_right (abs_nonneg _) (abs_le.mpr ⟨?_, ?_⟩)
-  · have := mul_le_one₀ (softmax_le_one β x j) (softmax_nonneg β x k) (softmax_le_one β x k)
+  · have := (mul_le_of_le_one_left (softmax_nonneg β x k) (softmax_le_one β x j)).trans
+      (softmax_le_one β x k)
     split_ifs <;>
       nlinarith [softmax_nonneg β x j, mul_nonneg (softmax_nonneg β x j) (softmax_nonneg β x k)]
   · have := mul_nonneg (softmax_nonneg β x j) (softmax_nonneg β x k)

@@ -305,11 +305,11 @@ theorem expectation_sup_sum_sub_le [Nonempty ι] [Countable ι] (hf : ∀ i, Mea
       · refine integrable_of_measurable_of_abs_le ?_ (C := n * b)
           fun ω ↦ abs_signedSup_le hf' fun k ↦ X (ω k).1
         exact (measurable_signedSup hf).comp
-          (measurable_pi_lambda _ fun k ↦ measurable_fst.comp (measurable_pi_apply k))
+          (Measurable.of_eval fun k ↦ measurable_fst.comp (measurable_pi_apply k))
       · refine integrable_of_measurable_of_abs_le ?_ (C := n * b)
           fun ω ↦ abs_signedSup_le hf' fun k ↦ X (ω k).2
         exact (measurable_signedSup hf).comp
-          (measurable_pi_lambda _ fun k ↦ measurable_snd.comp (measurable_pi_apply k))
+          (Measurable.of_eval fun k ↦ measurable_snd.comp (measurable_pi_apply k))
   -- Step F: integrate out the two samples
   have hF : (Measure.pi fun _ : Fin n ↦ μ.prod μ)[fun ω : Fin n → Ω × Ω ↦
         ((Fintype.card (Signs n) : ℝ)⁻¹ *
@@ -329,8 +329,8 @@ theorem expectation_sup_sum_sub_le [Nonempty ι] [Countable ι] (hf : ∀ i, Mea
         A (fun k ↦ (ω k).1) + A (fun k ↦ (ω k).2)] =
         μⁿ[fun ω : Fin n → Ω ↦ μⁿ[fun ω' : Fin n → Ω ↦ A ω + A ω']] :=
       integral_pi_prod_eq _
-        ((hAm.comp (measurable_pi_lambda _ fun k ↦ measurable_fst.comp (measurable_pi_apply k))).add
-          (hAm.comp (measurable_pi_lambda _ fun k ↦ measurable_snd.comp (measurable_pi_apply k))))
+        ((hAm.comp (Measurable.of_eval fun k ↦ measurable_fst.comp (measurable_pi_apply k))).add
+          (hAm.comp (Measurable.of_eval fun k ↦ measurable_snd.comp (measurable_pi_apply k))))
         (C := n * b + n * b) fun ω ↦ (abs_add_le _ _).trans (add_le_add (hAb _) (hAb _))
     have h2 : ∀ ω, μⁿ[fun ω' : Fin n → Ω ↦ A ω + A ω'] = A ω + μⁿ[A] := fun ω ↦ by
       rw [integral_add (integrable_const _) hAint]; simp
@@ -582,8 +582,8 @@ theorem oneSidedDeviation_tail_bound_countable_of_empirical_complexity [Measurab
       2 * empiricalRademacherComplexity_without_abs n f (X ∘ ω) + 3 * ε ≤
         oneSidedDeviation n f μ X (X ∘ ω)} ⊆ A ∪ B := by
     intro ω hω
-    simp only [Set.mem_setOf_eq] at hω
-    simp only [Set.mem_union, Set.mem_setOf_eq, hA, hB]
+    simp only [Set.mem_ofPred_eq] at hω
+    simp only [Set.mem_union, Set.mem_ofPred_eq, hA, hB]
     by_cases hA' : 2 * rademacherComplexity_without_abs n f μ X + ε ≤
         oneSidedDeviation n f μ X (X ∘ ω)
     · exact Or.inl hA'

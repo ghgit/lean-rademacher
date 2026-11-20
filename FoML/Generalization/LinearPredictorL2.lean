@@ -37,7 +37,7 @@ theorem linear_predictor_l2_bound
     empiricalRademacherComplexity
       n (fun i x ↦ ⟪((Subtype.val ∘ w) i), x⟫) (Subtype.val ∘ S) ≤
         X * W / √(n : ℝ) := by
-  letI : Nonempty (Metric.closedBall (0 : EuclideanSpace ℝ (Fin d)) W) :=
+  let : Nonempty (Metric.closedBall (0 : EuclideanSpace ℝ (Fin d)) W) :=
     (Metric.nonempty_closedBall.mpr hW).to_subtype
   calc
     empiricalRademacherComplexity
@@ -70,7 +70,7 @@ theorem linear_predictor_l2_rademacher_complexity_bound
             Metric.closedBall (0 : EuclideanSpace ℝ (Fin d)) X → ℝ)
         μ Z
       ≤ X * W / Real.sqrt (n : ℝ) := by
-  letI : Nonempty (Metric.closedBall (0 : EuclideanSpace ℝ (Fin d)) W) :=
+  let : Nonempty (Metric.closedBall (0 : EuclideanSpace ℝ (Fin d)) W) :=
     (Metric.nonempty_closedBall.mpr hW).to_subtype
   apply rademacherComplexity_le_of_empirical_le_separable
     (F := linearPredictorL2) (X := Z)
@@ -98,9 +98,9 @@ theorem linear_predictor_l2_uniform_deviation_expectation_bound
             Metric.closedBall (0 : EuclideanSpace ℝ (Fin d)) X → ℝ)
         μ Z (Z ∘ S)]
       ≤ 2 * (X * W / Real.sqrt (n : ℝ)) := by
-  letI : Nonempty (Metric.closedBall (0 : EuclideanSpace ℝ (Fin d)) W) :=
+  let : Nonempty (Metric.closedBall (0 : EuclideanSpace ℝ (Fin d)) W) :=
     (Metric.nonempty_closedBall.mpr hW).to_subtype
-  letI : Nonempty (Metric.closedBall (0 : EuclideanSpace ℝ (Fin d)) X) :=
+  let : Nonempty (Metric.closedBall (0 : EuclideanSpace ℝ (Fin d)) X) :=
     (Metric.nonempty_closedBall.mpr hX).to_subtype
   apply uniform_deviation_expectation_le_of_empirical_le_separable
     (F := linearPredictorL2) hn
@@ -129,9 +129,9 @@ theorem linear_predictor_l2_uniform_deviation_tail_bound
               Metric.closedBall (0 : EuclideanSpace ℝ (Fin d)) X → ℝ)
           μ Z (Z ∘ S)}).toReal
       ≤ (-ε ^ 2 * n / (2 * (X * W) ^ 2)).exp := by
-  letI : Nonempty (Metric.closedBall (0 : EuclideanSpace ℝ (Fin d)) W) :=
+  let : Nonempty (Metric.closedBall (0 : EuclideanSpace ℝ (Fin d)) W) :=
     (Metric.nonempty_closedBall.mpr hW.le).to_subtype
-  letI : Nonempty (Metric.closedBall (0 : EuclideanSpace ℝ (Fin d)) X) :=
+  let : Nonempty (Metric.closedBall (0 : EuclideanSpace ℝ (Fin d)) X) :=
     (Metric.nonempty_closedBall.mpr hX.le).to_subtype
   apply uniform_deviation_tail_bound_separable_of_empirical_le
     (F := linearPredictorL2)
@@ -164,9 +164,9 @@ theorem linear_predictor_l2_uniform_deviation_tail_bound_delta
             Metric.closedBall (0 : EuclideanSpace ℝ (Fin d)) W →
               Metric.closedBall (0 : EuclideanSpace ℝ (Fin d)) X → ℝ)
           μ Z (Z ∘ S)}).toReal ≤ δ := by
-  letI : Nonempty (Metric.closedBall (0 : EuclideanSpace ℝ (Fin d)) W) :=
+  let : Nonempty (Metric.closedBall (0 : EuclideanSpace ℝ (Fin d)) W) :=
     (Metric.nonempty_closedBall.mpr hW.le).to_subtype
-  letI : Nonempty (Metric.closedBall (0 : EuclideanSpace ℝ (Fin d)) X) :=
+  let : Nonempty (Metric.closedBall (0 : EuclideanSpace ℝ (Fin d)) X) :=
     (Metric.nonempty_closedBall.mpr hX.le).to_subtype
   apply uniform_deviation_tail_bound_separable_of_empirical_le_delta
     (μ := μ) hn (F := linearPredictorL2)
@@ -204,9 +204,9 @@ theorem linear_predictor_l2_uniform_deviation_tail_bound_of_sample_delta
               Metric.closedBall (0 : EuclideanSpace ℝ (Fin d)) W →
                 Metric.closedBall (0 : EuclideanSpace ℝ (Fin d)) X → ℝ)
             μ Z (Z ∘ S)}).toReal ≤ δ := by
-  letI : Nonempty (Metric.closedBall (0 : EuclideanSpace ℝ (Fin d)) W) :=
+  let : Nonempty (Metric.closedBall (0 : EuclideanSpace ℝ (Fin d)) W) :=
     (Metric.nonempty_closedBall.mpr hW.le).to_subtype
-  letI : Nonempty (Metric.closedBall (0 : EuclideanSpace ℝ (Fin d)) X) :=
+  let : Nonempty (Metric.closedBall (0 : EuclideanSpace ℝ (Fin d)) X) :=
     (Metric.nonempty_closedBall.mpr hX.le).to_subtype
   have htail :=
     uniform_deviation_tail_bound_separable_of_sample_empirical_le_delta

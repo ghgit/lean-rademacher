@@ -101,7 +101,7 @@ theorem sum_signs_exp_le (a : Fin n → ℝ) (l : ℝ) :
   push_cast
   gcongr
   calc ∏ i, Real.cosh (l * a i) ≤ ∏ i, Real.exp ((l * a i) ^ 2 / 2) :=
-        Finset.prod_le_prod (fun i _ => (Real.cosh_pos _).le) fun i _ => Real.cosh_le_exp_half_sq _
+        Finset.prod_le_prod₀ (fun i _ => (Real.cosh_pos _).le) fun i _ => Real.cosh_le_exp_half_sq _
     _ = Real.exp (l ^ 2 * (∑ i, a i ^ 2) / 2) := by
         rw [← Real.exp_sum, Finset.mul_sum, Finset.sum_div]
         congr 1
@@ -321,7 +321,7 @@ theorem rademacher_hilbert_tail (v : Fin n → E) {t : ℝ} (ht : 0 < t) :
         Real.exp ((t / ∑ i, ‖v i‖ ^ 2) ^ 2 * (∑ i, ‖v i‖ ^ 2) / 2) := by
       calc ∏ i, Real.cosh (t / (∑ i, ‖v i‖ ^ 2) * ‖v i‖)
           ≤ ∏ i, Real.exp ((t / (∑ i, ‖v i‖ ^ 2) * ‖v i‖) ^ 2 / 2) :=
-            Finset.prod_le_prod (fun i _ => (Real.cosh_pos _).le)
+            Finset.prod_le_prod₀ (fun i _ => (Real.cosh_pos _).le)
               fun i _ => Real.cosh_le_exp_half_sq _
         _ = Real.exp ((t / ∑ i, ‖v i‖ ^ 2) ^ 2 * (∑ i, ‖v i‖ ^ 2) / 2) := by
             rw [← Real.exp_sum, Finset.mul_sum, Finset.sum_div]

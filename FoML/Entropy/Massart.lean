@@ -40,7 +40,7 @@ instance : @MeasurableSingletonClass (Signs m) MeasurableSpace.pi :=
       ext i
       have := Set.mem_iInter.mp h i
       dsimp [f] at this
-      simp at this
+      have this : y i = x i := this
       exact congrArg Subtype.val this
   )
 
@@ -53,7 +53,7 @@ lemma measurablespace_eq : instMeasurableSpaceSigns m = MeasurableSpace.pi := by
     trivial
 
 lemma measure_eq :
-  (signVecPMF m).toMeasure ≍ Measure.pi fun (_ : Fin m) ↦ (PMF.uniformOfFintype ({-1, 1} : Finset ℤ)).toMeasure := by
+  (signVecPMF m).toMeasure ≍ Measure.pi fun (_ : Fin m) ↦ (uniformPMF ({-1, 1} : Finset ℤ)).toMeasure := by
   rw [measurablespace_eq]
   refine (Equiv.cast_eq_iff_heq ?_).mp ?_
   · rfl
@@ -61,8 +61,8 @@ lemma measure_eq :
     apply Measure.pi_eq
     intro s hs
     dsimp [signVecPMF, Signs]
-    change (PMF.uniformOfFintype (Fin m → ({-1, 1} : Finset ℤ))).toMeasure (Set.univ.pi s) = _
-    rw [PMF.toMeasure_uniformOfFintype_apply (Set.univ.pi s) (MeasurableSet.univ_pi hs)]
+    change (uniformPMF (Fin m → ({-1, 1} : Finset ℤ))).toMeasure (Set.univ.pi s) = _
+    rw [toMeasure_uniformPMF_apply (Set.univ.pi s) (MeasurableSet.univ_pi hs)]
     have : (Fintype.card (Set.univ.pi s) : ENNReal) / (Fintype.card (Fin m → ({-1, 1} : Finset ℤ)) : ENNReal)
       = ∏ i : Fin m, (Fintype.card (s i) : ENNReal) / (2 : ENNReal) := by
       have Ps_eq: {f : Fin m → ({-1, 1} : Finset ℤ) // ∀ i, f i ∈ (s i)} ≃ ∀ (i : Fin m), {fi // fi ∈ (s i)} := by
@@ -83,7 +83,7 @@ lemma measure_eq :
     rw [this]
     congr
     ext i
-    rw [PMF.toMeasure_uniformOfFintype_apply (s i) (hs i)]
+    rw [toMeasure_uniformPMF_apply (s i) (hs i)]
     simp
 
 
@@ -136,8 +136,7 @@ theorem massart_lemma_pmf.sign_mean_zero {Z : Type v} {m : ℕ}
     (a : Fin m):
     ∫ (ω : Signs m), ↑↑(ω a) * f (S a) ∂(signVecPMF m).toMeasure = 0 := by
   rw [PMF.integral_eq_tsum]
-  · dsimp [signVecPMF, PMF.uniformOfFintype]
-    simp only [Finset.mem_univ, ↓reduceIte, Signs.card, Nat.cast_pow, Nat.cast_ofNat, ENNReal.toReal_inv,
+  · simp only [signVecPMF, uniformPMF_apply, smul_eq_mul, Signs.card, Nat.cast_pow, Nat.cast_ofNat, ENNReal.toReal_inv,
     ENNReal.toReal_pow, ENNReal.toReal_ofNat, Int.reduceNeg]
     rw [tsum_mul_left]
     suffices ∑' (a_1 : Signs m), (↑↑(a_1 a) * f (S a)) = 0 from by

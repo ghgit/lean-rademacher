@@ -144,7 +144,7 @@ theorem lipschitzParameter_empiricalFunctionSpace_totallyBounded
     change empiricalDist S (F t) (F s) ≤ L * dist t s
     rw [Subtype.dist_eq, Real.dist_eq]
     exact empiricalDist_le_mul_abs_parameter_sub hn hL F hF S t s
-  letI : CompactSpace (Set.Icc (-W) W) :=
+  let : CompactSpace (Set.Icc (-W) W) :=
     isCompact_iff_compactSpace.mp isCompact_Icc
   have hcompact : IsCompact (Set.range q) := by
     rw [← Set.image_univ]
@@ -239,7 +239,7 @@ private lemma lipschitzParameter_entropy_integral_le
       (c / 2 - α) *
         Real.sqrt
           (Real.log (2 * (Nat.ceil (2 * W * L / α) + 1))) := by
-  letI : Nonempty (Set.Icc (-W) W) :=
+  let : Nonempty (Set.Icc (-W) W) :=
     ⟨⟨0, by constructor <;> linarith⟩⟩
   let htb :=
     lipschitzParameter_empiricalFunctionSpace_totallyBounded
@@ -316,7 +316,7 @@ theorem empiricalRademacherComplexity_le_lipschitzParameterDudleyEstimate
     (hNorm : ∀ t, empiricalNorm S (F t) ≤ c) :
     empiricalRademacherComplexity n F S ≤
       lipschitzParameterDudleyEstimate n W L α c := by
-  letI : Nonempty (Set.Icc (-W) W) :=
+  let : Nonempty (Set.Icc (-W) W) :=
     ⟨⟨0, by constructor <;> linarith⟩⟩
   let htb :=
     lipschitzParameter_empiricalFunctionSpace_totallyBounded

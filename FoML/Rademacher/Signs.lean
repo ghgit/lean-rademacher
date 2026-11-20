@@ -111,10 +111,38 @@ theorem rademacher_orthogonality (n : ℕ) (k l : Fin n) (pkl : k ≠ l):
       apply congrArg
       exact Eq.symm Finset.sum_add_distrib
   rw [sum_partition]
-  simp [pair_sum_zero n k l pkl]
+  have h : ∀ σ : Signs n,
+      (σ k : ℝ) * σ l + (rademacher_flip n k σ) k * (rademacher_flip n k σ) l = 0 :=
+    pair_sum_zero n k l pkl
+  simp [h]
+
+/--
+The uniform `PMF` on a nonempty finite type: every element has probability
+`(Fintype.card α)⁻¹`.
+
+This is the former `PMF.uniformOfFintype` of Mathlib, which was replaced there by the measure
+`MeasureTheory.Measure.uniformOfFinset`.
+-/
+noncomputable def uniformPMF (α : Type*) [Fintype α] [Nonempty α] : PMF α :=
+  PMF.ofFintype (fun _ ↦ (Fintype.card α : ℝ≥0∞)⁻¹) (by
+    rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+    exact ENNReal.mul_inv_cancel (Nat.cast_ne_zero.mpr Fintype.card_ne_zero)
+      (ENNReal.natCast_ne_top _))
+
+@[simp]
+theorem uniformPMF_apply {α : Type*} [Fintype α] [Nonempty α] (a : α) :
+    uniformPMF α a = (Fintype.card α : ℝ≥0∞)⁻¹ := rfl
+
+open scoped Classical in
+theorem toMeasure_uniformPMF_apply {α : Type*} [Fintype α] [Nonempty α] [MeasurableSpace α]
+    (s : Set α) (hs : MeasurableSet s) :
+    (uniformPMF α).toMeasure s = Fintype.card s / Fintype.card α := by
+  rw [uniformPMF, PMF.toMeasure_ofFintype_apply _ s hs, tsum_fintype]
+  simp only [Set.indicator_apply]
+  rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul, div_eq_mul_inv, Fintype.card_subtype]
 
 noncomputable def signVecPMF (n : ℕ) : PMF (Signs n) :=
-  PMF.uniformOfFintype (Signs n)
+  uniformPMF (Signs n)
 
 variable {ι : Type v} {𝒳 : Type w}
 
@@ -299,7 +327,7 @@ lemma empiricalRademacherFunctional_eq_pmf
   have huniform :
       ∑' σ : Signs n, g σ * ((signVecPMF n) σ).toReal =
         (Fintype.card (Signs n) : ℝ)⁻¹ * ∑ σ : Signs n, g σ := by
-    simp [signVecPMF, PMF.uniformOfFintype_apply,
+    simp [signVecPMF, uniformPMF_apply,
       tsum_fintype, Finset.mul_sum, ENNReal.toReal_inv]
     apply congrArg
     ext σ

@@ -31,7 +31,7 @@ theorem antitone_indicator_Iio (c : ℝ) :
   by_cases hv : v < c
   · have hu : u < c := lt_of_le_of_lt huv hv
     simp [hu, hv]
-  · simp only [hv, if_false]
+  · simp only [hv, ite_false]
     split_ifs <;> norm_num
 
 /- @[blueprint "lem:integral-indicator-Iio"

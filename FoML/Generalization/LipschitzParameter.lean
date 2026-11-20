@@ -41,7 +41,7 @@ theorem uniform_deviation_tail_bound_lipschitzParameter_dudley_delta
       2 * lipschitzParameterDudleyEstimate n W L α c +
           3 * sampleConfidenceRadius b δ n ≤
         uniformDeviation n F μ X (X ∘ S)}).toReal ≤ δ := by
-  letI : Nonempty (Set.Icc (-W) W) :=
+  let : Nonempty (Set.Icc (-W) W) :=
     ⟨⟨0, by constructor <;> linarith⟩⟩
   have hF_cont : ∀ x : 𝒳, Continuous fun t ↦ F t x := by
     intro x

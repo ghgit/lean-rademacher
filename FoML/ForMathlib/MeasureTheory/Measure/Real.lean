@@ -45,7 +45,7 @@ theorem measureReal_superlevel_le_of_centered [IsFiniteMeasure μ]
         μ.real {ω | ε ≤ Y ω - ∫ ω, Y ω ∂μ} := by
       apply measureReal_mono (h₂ := measure_ne_top μ _)
       intro ω hω
-      dsimp only [Set.mem_setOf_eq] at hω ⊢
+      dsimp only [Set.mem_ofPred_eq] at hω ⊢
       linarith
     _ ≤ p := htail
 
