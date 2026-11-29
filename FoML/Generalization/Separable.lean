@@ -116,11 +116,11 @@ lemma uniformDeviation_denseRestriction
     uniformDeviation n F μ X =
       uniformDeviation n (denseRestriction F) μ X := by
   ext S
-  dsimp [uniformDeviation]
+  dsimp only [uniformDeviation]
   apply separableSpaceSup_eq_real
   apply Continuous.abs
   apply Continuous.sub
-  · continuity
+  · exact continuous_const.mul (continuous_finsetSum Finset.univ fun k _ ↦ hF_cont (S k))
   · have hdominated :
         ∀ h : H, ∀ᵐ ω : Ω ∂μ, ‖F h (X ω)‖ ≤ b := by
       intro h

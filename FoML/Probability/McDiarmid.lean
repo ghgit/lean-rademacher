@@ -810,9 +810,7 @@ lemma heqind
                   exact (congrArg Measurable this).mpr ((hX'' _).comp measurable_fst)
               · have : (fun a : Ω × Ω ↦ Y (⟨k, h⟩ : Fin m).castSucc fun i ↦ X' (Fin.castLE h (Fin.castSucc i)) a.2)
                   = (Y (⟨k, h⟩ : Fin m).castSucc) ∘ (fun a : Ω ↦ fun i ↦ X' (Fin.castLE h (Fin.castSucc i)) a) ∘ Prod.snd := rfl
-                dsimp
-                dsimp at this
-                rw [this]
+                refine (congrArg Measurable this).mpr ?_
                 apply (hmeasurableY hX'' hf'' (⟨k, h⟩ : Fin m).castSucc).comp
                 apply Measurable.comp _ measurable_snd
                 apply Measurable.of_eval
@@ -862,7 +860,7 @@ theorem mcdiarmid_inequality_aux
   (hf'' : StronglyMeasurable f')
   {ε : ℝ} (hε : ε ≥ 0)
   {t : ℝ} (ht : t ≥ 0) (ht' : t * ∑ i, (c' i) ^ 2 ≤ 1) :
-  (μ (fun ω : Ω ↦ (f' ∘ (Function.swap X')) ω - μ[f' ∘ (Function.swap X')] ≥ ε)).toReal ≤
+  (μ {ω : Ω | (f' ∘ (Function.swap X')) ω - μ[f' ∘ (Function.swap X')] ≥ ε}).toReal ≤
     (-2 * ε ^ 2 * t).exp := by
 
   let Y : Π (k: Fin m.succ), (Fin k → 𝓧) → ℝ := expressionY μ X' f'
@@ -941,7 +939,7 @@ theorem mcdiarmid_inequality_pos
   (hf' : Measurable f)
   {ε : ℝ} (hε : ε ≥ 0)
   {t : ℝ} (ht' : t * ∑ i, (c i) ^ 2 ≤ 1) :
-  (μ (fun ω : Ω ↦ (f ∘ (Function.swap X)) ω - μ[f ∘ (Function.swap X)] ≥ ε)).toReal ≤
+  (μ {ω : Ω | (f ∘ (Function.swap X)) ω - μ[f ∘ (Function.swap X)] ≥ ε}).toReal ≤
     (-2 * ε ^ 2 * t).exp := by
   let m := Fintype.card ι
   let ιm : ι ≃ Fin m := Fintype.equivFinOfCardEq rfl
@@ -1006,7 +1004,7 @@ theorem mcdiarmid_inequality_neg
   (hf' : Measurable f)
   (ε : ℝ) (hε : ε ≥ 0)
   (t : ℝ) (ht' : t * ∑ i, (c i) ^ 2 ≤ 1):
-  (μ (fun ω : Ω ↦ (f ∘ (Function.swap X)) ω - μ[f ∘ (Function.swap X)] ≤ -ε)).toReal ≤
+  (μ {ω : Ω | (f ∘ (Function.swap X)) ω - μ[f ∘ (Function.swap X)] ≤ -ε}).toReal ≤
     (-2 * ε ^ 2 * t).exp := by
   have hmf : ∀ (i : ι) (x : ι → 𝓧) (x' : 𝓧), |(-f) x - (-f) (Function.update x i x')| ≤ c i := by
     intro i x x'
@@ -1039,7 +1037,7 @@ theorem mcdiarmid_inequality_pos'
   (hf'' : Measurable f')
   {ε : ℝ} (hε : ε ≥ 0)
   {t : ℝ} (ht' : t * ∑ i, (c' i) ^ 2 ≤ 1) :
-  (μⁿ (fun ω : ι → Ω ↦ (f' (X' ∘ ω)) - μⁿ[fun ω : ι → Ω ↦ f' (X' ∘ ω)] ≥ ε)).toReal ≤
+  (μⁿ {ω : ι → Ω | (f' (X' ∘ ω)) - μⁿ[fun ω : ι → Ω ↦ f' (X' ∘ ω)] ≥ ε}).toReal ≤
     (-2 * ε ^ 2 * t).exp := by
   let X : ι → (ι → Ω) → 𝓧 := fun i ω ↦ X' (ω i)
   have hX : ∀ i, Measurable (X i) := fun i ↦ by measurability
@@ -1054,8 +1052,8 @@ theorem mcdiarmid_inequality_neg'
   (hf'' : Measurable f')
   {ε : ℝ} (hε : ε ≥ 0)
   {t : ℝ} (ht' : t * ∑ i, (c' i) ^ 2 ≤ 1) :
-  (μⁿ (fun ω : ι → Ω ↦ (f' (X' ∘ ω)) -
-    μⁿ[fun ω : ι → Ω ↦ f' (X' ∘ ω)] ≤ -ε)).toReal ≤
+  (μⁿ {ω : ι → Ω | (f' (X' ∘ ω)) -
+    μⁿ[fun ω : ι → Ω ↦ f' (X' ∘ ω)] ≤ -ε}).toReal ≤
     (-2 * ε ^ 2 * t).exp := by
   let X : ι → (ι → Ω) → 𝓧 := fun i ω ↦ X' (ω i)
   have hX : ∀ i, Measurable (X i) := fun i ↦ by measurability
@@ -1077,8 +1075,8 @@ theorem mcdiarmid_inequality_pos_iid_of_const
   (hf_meas : Measurable f')
   {ε : ℝ} (hε : 0 ≤ ε)
   {t : ℝ} (ht : t * (Fintype.card ι : ℝ) * c ^ 2 ≤ 1) :
-  (μⁿ (fun ω : ι → Ω ↦
-    f' (X' ∘ ω) - μⁿ[fun ω : ι → Ω ↦ f' (X' ∘ ω)] ≥ ε)).toReal ≤
+  (μⁿ {ω : ι → Ω |
+    f' (X' ∘ ω) - μⁿ[fun ω : ι → Ω ↦ f' (X' ∘ ω)] ≥ ε}).toReal ≤
       (-2 * ε ^ 2 * t).exp := by
   apply mcdiarmid_inequality_pos' hX hf hf_meas hε
   simpa only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
@@ -1096,8 +1094,8 @@ theorem mcdiarmid_inequality_neg_iid_of_const
   (hf_meas : Measurable f')
   {ε : ℝ} (hε : 0 ≤ ε)
   {t : ℝ} (ht : t * (Fintype.card ι : ℝ) * c ^ 2 ≤ 1) :
-  (μⁿ (fun ω : ι → Ω ↦
-    f' (X' ∘ ω) - μⁿ[fun ω : ι → Ω ↦ f' (X' ∘ ω)] ≤ -ε)).toReal ≤
+  (μⁿ {ω : ι → Ω |
+    f' (X' ∘ ω) - μⁿ[fun ω : ι → Ω ↦ f' (X' ∘ ω)] ≤ -ε}).toReal ≤
       (-2 * ε ^ 2 * t).exp := by
   apply mcdiarmid_inequality_neg' hX hf hf_meas hε
   simpa only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul,

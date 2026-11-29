@@ -71,7 +71,11 @@ theorem cgf_le_quadratic_of_nonneg [IsProbabilityMeasure μ] (t a b : ℝ) {X : 
     set g' : ℝ → ℝ := fun x ↦ - f'' x * (t - x) + A * (t - x)
     have q3 : ∀ x : ℝ, HasDerivAt g (g' x) x := by
       intro x
-      apply HasDerivAt.add
+      have eg : g = fun y ↦ (f t - f y - f' y * (t - y)) + -(A * (t - y) ^ 2 / 2) := by
+        funext y; simp only [g]; ring
+      rw [eg]
+      refine HasDerivAt.add (f := fun y ↦ f t - f y - f' y * (t - y))
+        (g := fun y ↦ -(A * (t - y) ^ 2 / 2)) (f' := -f'' x * (t - x)) (g' := A * (t - x)) ?_ ?_
       · rw [← (by ring : 0 - f' x + (f' x - f'' x * (t - x)) = - f'' x * (t - x))]
         apply ((hasDerivAt_const x _).sub (cgf_deriv_one a b hX h x)).add
         have p : f'' x =
@@ -86,21 +90,13 @@ theorem cgf_le_quadratic_of_nonneg [IsProbabilityMeasure μ] (t a b : ℝ) {X : 
           exact cgf_deriv_two a b hX h x
         have h2 : HasDerivAt (fun y ↦ t - y) (-1) x := (hasDerivAt_id' x).const_sub t
         exact (h1.mul h2).neg.congr_deriv (by ring)
-      · rw [(by ext x; ring : (fun x ↦ -(A * (t - x) ^ 2 / 2)) =
-          (fun x ↦ -A * ((x - t) ^ 2 / 2))),
-            (by ring : (A * (t - x)) = -A * (x - t))]
-        apply HasDerivAt.const_mul
-        rw [(by ext x; ring : (fun y ↦ (y - t) ^ 2 / 2) = (fun y ↦ (1 / 2) * (y - t) ^ 2)),
-            (by ring : x - t = (1 / 2) * (2 * (x - t)))]
-        apply HasDerivAt.const_mul
-        rw [(by ext x; ring : (fun y ↦ (y - t) ^ 2) = (fun y ↦ y ^ 2 - 2 * t * y + t ^ 2)),
-            (by ring : (2 * (x - t)) = 2 * (x ^ (2 - 1)) - 2 * t + 0)]
-        apply HasDerivAt.add
-        apply HasDerivAt.add
-        apply hasDerivAt_pow
-        rw [(by ext x; ring : (fun x ↦ -(2 * t * x)) = (fun x ↦ (x * -(2 * t))))]
-        apply hasDerivAt_mul_const
-        apply hasDerivAt_const
+      · have hd := ((((hasDerivAt_id x).const_sub t).pow 2).const_mul A).div_const 2 |>.neg
+        convert hd using 1
+        · funext y
+          simp only [Pi.neg_apply, Pi.pow_apply, id_eq]
+        · rw [show (2 : ℕ) - 1 = 1 from rfl, pow_one]
+          simp only [id_eq, Nat.cast_ofNat]
+          ring
     have q4 : ∃ c ∈ (Set.Ioo 0 t), g' c = 0 := by
       apply exists_hasDerivAt_eq_zero (lt_of_le_of_ne ht fun a ↦ w (a.symm))
       apply HasDerivAt.continuousOn
@@ -131,13 +127,10 @@ theorem cgf_le_quadratic_of_nonneg [IsProbabilityMeasure μ] (t a b : ℝ) {X : 
     rw [cq']
     calc
     _ ≤ ((b - a) / 2) ^ 2 * t ^ 2 / 2 := by
-      apply mul_le_mul_of_nonneg_right
-      apply mul_le_mul_of_nonneg_right
-      dsimp [f'']
+      gcongr ?_ * _ / _
       have _ : IsProbabilityMeasure (μ.tilted fun ω ↦ t * X ω) :=
         isProbabilityMeasure_tilted (integrable_expt_bound hX h)
       exact tilt_var_bound a b c h hX
-      exact sq_nonneg t; simp only [inv_nonneg, Nat.ofNat_nonneg]
     _ = t ^ 2 * (b - a) ^ 2 / 8 := by ring
   exact s
 

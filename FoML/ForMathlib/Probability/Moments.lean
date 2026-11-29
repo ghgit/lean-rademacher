@@ -182,9 +182,7 @@ theorem tilt_second_deriv [IsFiniteMeasure μ] (t a b : ℝ)
   · dsimp only [e']
     rw [aestronglyMeasurable_iff_aemeasurable]
     apply AEMeasurable.mul
-    · apply Measurable.comp_aemeasurable' _ _
-      · exact measurable_exp
-      · exact hX.const_mul t
+    · exact measurable_exp.comp_aemeasurable' (hX.const_mul t)
     exact hX.pow_const 2
   · set bound := fun ω ↦ rexp ((2 * |t| + 1) * |X ω|) * (|X ω| ^ 2)
     suffices ∀ ω, ∀ x ∈ Metric.ball t (|t| + 1), ‖e' x ω‖ ≤ bound ω from ae_of_all μ this
@@ -275,7 +273,7 @@ theorem integral_tilted [IsFiniteMeasure μ]
     simp only
     ring
   _ = (∫ ω, rexp (t * X ω) * f (X ω) ∂μ) / μ[fun ω ↦ rexp (t * X ω)] :=
-    integral_div (μ[fun ω ↦ rexp (t * X ω)]) fun a ↦ rexp (t * X a) * f (X a)
+    integral_div _ _
 
 /-! ### Derivatives of cumulant-/
 

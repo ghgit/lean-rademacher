@@ -68,8 +68,8 @@ lemma measure_eq :
       have Ps_eq: {f : Fin m → ({-1, 1} : Finset ℤ) // ∀ i, f i ∈ (s i)} ≃ ∀ (i : Fin m), {fi // fi ∈ (s i)} := by
         apply Equiv.subtypePiEquivPi
       have : ((Set.univ.pi s) : Type) = {f : Fin m → ({-1, 1} : Finset ℤ) // ∀ i, f i ∈ (s i)} := by
-        congr
-        exact Set.Subset.antisymm (fun ⦃a⦄ a i ↦ a i trivial) fun ⦃a⦄ a i a_1 ↦ a i
+        show {x // x ∈ Set.univ.pi s} = _
+        simp [Set.mem_pi]
       rw [←this] at Ps_eq
       rw [Fintype.card_congr Ps_eq, Fintype.card_pi, Fintype.card_pi]
       have : ∏ i : Fin m, (Fintype.card ↑(s i) : ENNReal) / 2 = ∏ i : Fin m, ↑(Fintype.card ↑(s i) : ENNReal) * 2⁻¹ := by
@@ -167,7 +167,7 @@ lemma massart_lemma_pmf
       _ = ⨆ (i : { j // j ∈ f }), ∑ k, (↑m)⁻¹ * (↑↑(σ k) * F (↑i) (S k)) := by
         apply congrArg
         ext i
-        exact Finset.mul_sum Finset.univ (fun i_1 ↦ ↑↑(σ i_1) * F (↑i) (S i_1)) (↑m)⁻¹
+        exact Finset.mul_sum _ _ _
       _ = ⨆ (i : { j // j ∈ f }), ∑ k, (↑m)⁻¹ * ↑↑(σ k) * F (↑i) (S k) := by
         apply congrArg
         ext i
@@ -198,7 +198,7 @@ lemma massart_lemma_pmf
             _ ≤ ∑ x, |(↑m)⁻¹ * ↑↑(σ x) * F a (S x)| := by
               apply Finset.sum_le_sum
               intro i hi
-              exact le_abs_self ((↑m)⁻¹ * ↑↑(σ i) * F a (S i))
+              exact le_abs_self _
             _ = ∑ x, (↑m)⁻¹ * |↑↑(σ x) * F a (S x)| := by
               apply congrArg
               ext x
@@ -213,7 +213,7 @@ lemma massart_lemma_pmf
               rw [abs_sigma]
               simp
             _ = (↑m)⁻¹ * ∑ x, |F a (S x)| := by
-              exact Eq.symm (Finset.mul_sum Finset.univ (fun i ↦ |F a (S i)|) (↑m)⁻¹)
+              exact (Finset.mul_sum _ _ _).symm
             _ ≤ (↑m)⁻¹ * ∑ x : Fin m, C := by
               refine (mul_le_mul_iff_of_pos_left ?_).mpr ?_
               simp [m_pos]
@@ -251,7 +251,7 @@ lemma massart_lemma_pmf
       refine mul_le_mul_of_nonneg_left ?_ ?_
       · calc
         _ ≤ |↑↑(ω a) * F a_1 (S a)| := by
-          exact le_abs_self (↑↑(ω a) * F a_1 (S a))
+          exact le_abs_self _
         _ = |↑↑(ω a)| * |F a_1 (S a)| := by
           rw [abs_mul]
         _ = _ := by simp
@@ -265,7 +265,7 @@ lemma massart_lemma_pmf
         rw [abs_mul]
         simp
       _ ≤ _ := by
-        exact neg_abs_le ((↑m)⁻¹ * ↑↑(ω a) * F a_1 (S a))
+        exact neg_abs_le _
     · simp
       dsimp [MassartNotation.Y]
       intro a a_1 af

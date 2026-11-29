@@ -51,7 +51,7 @@ theorem abs_signed_sum_le_card_mul_bound [Nonempty ι] {X : Ω → Z}
   (i : ι) (ω : Fin n → Ω) (σ : Signs n) :
     |∑ k : Fin n, ↑↑(σ k) * f i (X (ω k))| ≤ ↑n * b := by
   calc
-  _ ≤ ∑ k : Fin n, (|↑↑(σ k) * f i (X (ω k))|) := Finset.univ.abs_sum_le_sum_abs (fun k ↦ ↑↑(σ k) * f i (X (ω k)))
+  _ ≤ ∑ k : Fin n, (|↑↑(σ k) * f i (X (ω k))|) := Finset.abs_sum_le_sum_abs _ _
   _ = ∑ k : Fin n, |f i (X (ω k))| := by congr; ext k; simp only [Int.reduceNeg, abs_mul,
     Signs.apply_abs', one_mul]
   _ ≤ ∑ k : Fin n, b := Finset.sum_le_sum fun k _ ↦ hf' i (X (ω k))
@@ -434,12 +434,10 @@ theorem rademacherComplexity_le_of_ae_empirical_le
   rw [rademacherComplexity]
   calc
     μⁿ[fun ω : Fin n → Ω ↦ empiricalRademacherComplexity n f (X ∘ ω)]
-        ≤ μⁿ[fun _ω : Fin n → Ω ↦ C] :=
-      integral_mono_ae
-        (μ := μⁿ)
-        (f := fun ω : Fin n → Ω ↦ empiricalRademacherComplexity n f (X ∘ ω))
-        (g := fun _ω : Fin n → Ω ↦ C)
-        hint (integrable_const C) hC
+        ≤ μⁿ[fun _ω : Fin n → Ω ↦ C] := by
+      apply integral_mono_ae hint (integrable_const C)
+      filter_upwards [hC] with ω hω
+      exact hω
     _ = C := by simp
 
 /-- A bound valid for every fixed sample lifts to expected Rademacher complexity. -/
@@ -753,7 +751,7 @@ theorem integrable_sup_abs_integral_sum_sub {X : Ω → Z} [inst_2 : Nonempty ι
                       intro x_1
                       exact Integrable.aemeasurable (integrable_eval_comp hf hf' i x_1)
                     apply Measurable.aemeasurable
-                    apply measurable_pi_sum (hf i)
+                    exact measurable_pi_sum (hf i) Finset.univ
                   · apply @MeasureTheory.HasFiniteIntegral.of_bounded _ _ _ _ _ _ _ (n*(b+b))
                     filter_upwards
                     intro a
@@ -802,7 +800,7 @@ theorem integrable_sup_abs_integral_sum_sub {X : Ω → Z} [inst_2 : Nonempty ι
               exact hasFiniteIntegral_const (∑ x : Fin n, f i (X (ω' x)))
               constructor
               · apply Measurable.aestronglyMeasurable
-                apply measurable_pi_sum (hf i)
+                exact measurable_pi_sum (hf i) Finset.univ
               · apply HasFiniteIntegral.of_mem_Icc
                 filter_upwards
                 intro a
@@ -1390,7 +1388,7 @@ theorem expectation_le_rademacher {X : Ω → Z} [Nonempty ι] [Countable ι]
         refine Measurable.eval ?_
         exact measurable_snd
         apply Measurable.neg
-        refine Finset.measurable_sum Finset.univ ?_
+        refine Finset.measurable_fun_sum (Finset.univ : Finset (Fin n)) ?_
         intro i_1 hi_1
         apply Measurable.sub
         apply (hf i).comp

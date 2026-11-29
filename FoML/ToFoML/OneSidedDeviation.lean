@@ -232,7 +232,7 @@ theorem expectation_sup_sum_sub_le [Nonempty ι] [Countable ι] (hf : ∀ i, Mea
     fun i ω ω' ↦ bounded_difference_of_bounded hf' ω i ω'
   have hDm : ∀ i : ι, Measurable fun p : (Fin n → Ω) × (Fin n → Ω) ↦
       ∑ k : Fin n, (f i (X (p.1 k)) - f i (X (p.2 k))) := fun i ↦
-    Finset.measurable_sum _ fun k _ ↦
+    Finset.measurable_fun_sum Finset.univ fun k _ ↦
       ((hf i).comp ((measurable_pi_apply k).comp measurable_fst)).sub
         ((hf i).comp ((measurable_pi_apply k).comp measurable_snd))
   -- Step A: `n 𝔼 f_i = 𝔼' ∑_k f_i(X'_k)`
@@ -274,7 +274,7 @@ theorem expectation_sup_sum_sub_le [Nonempty ι] [Countable ι] (hf : ∀ i, Mea
         ⨆ i, ∑ k : Fin n, (f i (X (ω k).1) - f i (X (ω k).2))] :=
     (integral_pi_prod_eq (fun ω : Fin n → Ω × Ω ↦
         ⨆ i, ∑ k : Fin n, (f i (X (ω k).1) - f i (X (ω k).2)))
-      (Measurable.iSup fun i ↦ Finset.measurable_sum _ fun k _ ↦
+      (Measurable.iSup fun i ↦ Finset.measurable_fun_sum Finset.univ fun k _ ↦
         ((hf i).comp (measurable_fst.comp (measurable_pi_apply k))).sub
           ((hf i).comp (measurable_snd.comp (measurable_pi_apply k))))
       (C := n * (b + b)) (fun ω ↦ abs_iSup_le fun i ↦ bound_lem hf' ω i)).symm
@@ -297,8 +297,9 @@ theorem expectation_sup_sum_sub_le [Nonempty ι] [Countable ι] (hf : ∀ i, Mea
     refine integral_mono ?_ ?_ fun ω ↦ signed_sup_sub_le hf' _ _
     · refine integrable_of_measurable_of_abs_le ?_ (C := n * (b + b)) fun ω ↦
         abs_card_inv_mul_sum_le _ fun σ ↦ abs_iSup_le fun i ↦ bound_lem' hf' ω i σ
-      exact measurable_const.mul (Finset.measurable_sum _ fun σ _ ↦ Measurable.iSup fun i ↦
-        Finset.measurable_sum _ fun k _ ↦ measurable_const.mul
+      exact measurable_const.mul (Finset.measurable_fun_sum Finset.univ
+          fun σ _ ↦ Measurable.iSup fun i ↦
+        Finset.measurable_fun_sum Finset.univ fun k _ ↦ measurable_const.mul
           (((hf i).comp (measurable_fst.comp (measurable_pi_apply k))).sub
             ((hf i).comp (measurable_snd.comp (measurable_pi_apply k)))))
     · refine Integrable.add ?_ ?_
@@ -339,15 +340,10 @@ theorem expectation_sup_sum_sub_le [Nonempty ι] [Countable ι] (hf : ∀ i, Mea
     rw [h1]
     simp_rw [h2]
     rw [integral_add hAint (integrable_const _)]; simp; ring
-  calc μⁿ[fun ω : Fin n → Ω ↦ ⨆ i, (∑ k : Fin n, f i (X (ω k)) - n • μ[fun ω' ↦ f i (X ω')])]
-      = μⁿ[fun ω : Fin n → Ω ↦ ⨆ i,
-          μⁿ[fun ω' : Fin n → Ω ↦ ∑ k : Fin n, (f i (X (ω k)) - f i (X (ω' k)))]] := by
-        congr 1; funext ω; exact iSup_congr fun i ↦ hA1 ω i
-    _ ≤ _ := hB
-    _ = _ := hC
-    _ = _ := hD
-    _ ≤ _ := hE
-    _ = _ := hF
+  -- An explicit `le_trans` chain: elaborating this mixed `=`/`≤` chain as a `calc`
+  -- times out in `whnf` on Lean v4.36.0.
+  refine (le_of_eq ?_).trans (hB.trans (hC.le.trans (hD.le.trans (hE.trans hF.le))))
+  congr 1; funext ω; exact iSup_congr fun i ↦ hA1 ω i
 
 /- @[blueprint "lem:one-sided-symmetrization"
   (statement := /-- \textbf{One-sided symmetrization.} Let $n \ge 1$, $(f_i)_{i \in I}$ be a
@@ -508,8 +504,9 @@ theorem measurable_empiricalRademacherComplexity_without_abs_comp [Countable ι]
     (hf : ∀ i, Measurable (f i ∘ X)) :
     Measurable fun ω : Fin n → Ω ↦ empiricalRademacherComplexity_without_abs n f (X ∘ ω) := by
   unfold empiricalRademacherComplexity_without_abs
-  exact measurable_const.mul (Finset.measurable_sum _ fun σ _ ↦ Measurable.iSup fun i ↦
-    measurable_const.mul (Finset.measurable_sum _ fun k _ ↦
+  exact measurable_const.mul (Finset.measurable_fun_sum Finset.univ
+      fun σ _ ↦ Measurable.iSup fun i ↦
+    measurable_const.mul (Finset.measurable_fun_sum Finset.univ fun k _ ↦
       measurable_const.mul ((hf i).comp (measurable_pi_apply k))))
 
 /- @[blueprint "lem:rademacher-without-abs-lower-tail"
@@ -633,7 +630,8 @@ lemma empiricalRademacherComplexity_without_abs_denseRestriction [Nonempty H]
   congr
   ext σ
   apply separableSpaceSup_eq_real
-  exact continuous_const.mul (continuous_finsetSum _ fun k _ ↦ continuous_const.mul (hF (S k)))
+  exact continuous_const.mul (continuous_finsetSum Finset.univ
+      fun k _ ↦ continuous_const.mul (hF (S k)))
 
 omit [IsProbabilityMeasure μ] in
 lemma rademacherComplexity_without_abs_denseRestriction [Nonempty H] [TopologicalSpace H]
@@ -657,7 +655,7 @@ lemma oneSidedDeviation_denseRestriction [MeasurableSpace 𝒳] [Nonempty H] [To
   dsimp [oneSidedDeviation]
   apply separableSpaceSup_eq_real
   apply Continuous.sub
-  · exact continuous_const.mul (continuous_finsetSum _ fun k _ ↦ hF_cont (S k))
+  · exact continuous_const.mul (continuous_finsetSum Finset.univ fun k _ ↦ hF_cont (S k))
   · have hdominated : ∀ h : H, ∀ᵐ ω : Ω ∂μ, ‖F h (X ω)‖ ≤ b := by
       intro h
       filter_upwards with ω

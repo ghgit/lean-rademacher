@@ -225,7 +225,5 @@ theorem stdGaussianPi_map_sub {i j : Fin n} (hij : i ≠ j) :
     norm_num
   rw [hmean, hvar]
   congr 1
-  ext
-  simp
 
 end FoML.ToMathlib
